@@ -1,0 +1,18 @@
+services:
+
+  tvoai:
+    build: ./TVOAI
+    container_name: TVOAI
+    volumes:
+      - ./TVOAI:/app
+      - ./resources/logs:/logs
+      - ./resources/media:/media
+      - hf-cache:/root/.cache/huggingface
+    environment:
+      - TZ=${TZ}
+      - LOG_LEVEL=${LOG_LEVEL}
+      - LOG_BACKUP_COUNT=${LOG_BACKUP_COUNT}
+      - X_TOKEN=${X_TOKEN}
+    
+volumes:
+  hf-cache:
