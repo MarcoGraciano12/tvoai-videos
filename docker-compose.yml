@@ -7,13 +7,25 @@ services:
       - ./TVOAI:/app
       - ./resources/logs:/logs
       - ./resources/media:/media
-      - ./resources/media/output:/output
+      - ./resources/media/videos/output:/output
+      - ./resources/media/assets:/media/assets
       - hf-cache:/root/.cache/huggingface
+
     environment:
       - TZ=${TZ}
       - LOG_LEVEL=${LOG_LEVEL}
       - LOG_BACKUP_COUNT=${LOG_BACKUP_COUNT}
       - X_TOKEN=${X_TOKEN}
-    
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+      - AWS_S3_BUCKET_NAME=${AWS_S3_BUCKET_NAME}
+      - NSFW_THRESHOLD=${NSFW_THRESHOLD}
+      - VIOLENCE_THRESHOLD=${VIOLENCE_THRESHOLD}
+      - MAX_TRENDS=${MAX_TRENDS}
+      - MAX_RESULTS=${MAX_RESULTS}
+      - MIN_DURATION=${MIN_DURATION}
+      - MAX_DURATION=${MAX_DURATION}
+
 volumes:
   hf-cache:

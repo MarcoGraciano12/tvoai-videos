@@ -19,6 +19,8 @@ pydub
 
 # Image processing
 Pillow
+opencv-python-headless
+easyocr
 
 # Web / API
 Flask
@@ -29,3 +31,6 @@ Flask-JWT-Extended
 
 # Production Server
 gunicorn
+
+# AWS S3 Integration
+boto3

@@ -221,7 +221,7 @@ poetry.toml
 pyrightconfig.json
 
 logs/
-
+logos/
 gunicorn.ctl
 
 n8n/
