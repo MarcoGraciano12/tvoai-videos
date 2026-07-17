@@ -162,7 +162,7 @@ class VideoModerator:
         """
         Runs the violence/gore classifier on the video frames.
         If a frame is flagged, runs a second pass on 10 nearer frames (3 before, 6 after)
-        and requires at least 3 consecutive violent frames to confirm.
+        and requires at least 5 consecutive violent frames to confirm.
         
         :param video_path_or_frames: Path to the video file, or list of pre-extracted frames (with or without indices).
         :param threshold: Violence score threshold (0.0 to 1.0). Defaults to VIOLENCE_THRESHOLD env var (or 0.6).
@@ -246,9 +246,9 @@ class VideoModerator:
                             else:
                                 consecutive_count = 0
 
-                        if max_consecutive >= 3:
+                        if max_consecutive >= 5:
                             self.__logger.warning(
-                                "Second-pass CONFIRMED violence near frame %d. Found %d consecutive flagged frames (required >= 3). Video flagged.",
+                                "Second-pass CONFIRMED violence near frame %d. Found %d consecutive flagged frames (required >= 7). Video flagged.",
                                 target_idx, max_consecutive
                             )
                             return True

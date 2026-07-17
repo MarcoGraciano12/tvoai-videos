@@ -117,6 +117,60 @@ def get_posts(trend: str, max_results: int) -> dict | None:
         return None
 
 
+def get_posts_for_trends(trends: list[str], max_results: int) -> dict | None:
+    """
+    Search recent posts for multiple trends from the X API.
+
+    Builds a recent-search request joining the trends in an OR group,
+    filtering for Spanish posts with video, excluding retweets, replies and
+    quotes. Returns the parsed JSON payload, or None on any failure so the
+    caller can react without handling exceptions itself.
+
+    :param trends: List of trend terms to search for.
+    :param max_results: Maximum number of posts to return.
+    :return: Parsed JSON response as a dict, or None if the request fails.
+    """
+    if not trends:
+        __logger.warning("Empty trends list provided to get_posts_for_trends")
+        return None
+
+    # Group trends inside parentheses joined with OR operator
+    trends_group = f"({' OR '.join(trends)})"
+    url = f"{BASE_URL}/2/tweets/search/recent"
+    headers = {"Authorization": f"Bearer {__X_TOKEN}"}
+    query = f"{trends_group} has:videos -is:retweet -is:reply -is:quote lang:es"
+    params = {
+        "query": query,
+        "max_results": max_results,
+        "expansions": "attachments.media_keys,author_id",
+        "tweet.fields": "created_at,attachments,lang,possibly_sensitive",
+        "media.fields": "duration_ms,height,width,preview_image_url,type,url,variants",
+        "user.fields": "username,name,verified_type,public_metrics",
+    }
+
+    __logger.debug("Searching posts for trends group %s with max_results %s", trends_group, max_results)
+
+    try:
+        response = requests.get(url, headers=headers, params=params, timeout=REQUEST_TIMEOUT)
+        __logger.debug("Response status %s for trends group %s", response.status_code, trends_group)
+
+        if response.status_code == 200:
+            data = response.json()
+            __logger.info("Retrieved posts for trends group %s", trends_group)
+            return data
+
+        if response.status_code == 429:
+            __logger.warning("Rate limit reached for trends group %s", trends_group)
+            return None
+
+        __logger.warning("Unexpected status %s for trends group %s", response.status_code, trends_group)
+        return None
+
+    except Exception as e:
+        __logger.error("Failed to search posts for trends group %s: %s", trends_group, e)
+        return None
+
+
 def clean_text(text: str) -> str:
     """
     Clean social media text to improve classification results.

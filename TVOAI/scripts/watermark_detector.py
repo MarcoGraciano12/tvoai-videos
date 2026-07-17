@@ -71,32 +71,37 @@ class WatermarkDetector:
 
         H, W = frames[0].shape[:2]
 
-        # 1. OCR-Based Watermark/Credit Scan
+        # 1. OCR-Based Watermark/Credit Scan (Full Frame)
         for frame_idx, frame in enumerate(frames):
-            # Focus OCR on the Top 20% and Bottom 20% margin bands where handles/watermarks are placed
-            top_band = frame[0:int(H * 0.20), 0:W]
-            bottom_band = frame[int(H * 0.80):H, 0:W]
+            try:
+                # Run OCR on the entire frame
+                ocr_results = self.reader.readtext(frame)
+                # print("OCR Results: ",ocr_results)
+                for bbox, text, confidence in ocr_results:
+                    text_clean = text.strip().lower()
+                    # print("Detected Text: ",text_clean)
+                    # Calculate bounding box center to identify text location
+                    y_center = (bbox[0][1] + bbox[2][1]) / 2.0
+                    if y_center < H * 0.25:
+                        location = "top margin"
+                    elif y_center > H * 0.75:
+                        location = "bottom margin"
+                    else:
+                        location = "center area"
+                    
+                    # Match against handle pattern or keywords
+                    if self.handle_pattern.search(text_clean):
+                        reason = f"OCR flagged social media handle '{text}' in {location} of frame {frame_idx}"
+                        self.__logger.warning(reason)
+                        return {"detected": True, "reason": reason}
 
-            for band_name, band_img in [("top", top_band), ("bottom", bottom_band)]:
-                try:
-                    # Run OCR on the band image
-                    ocr_results = self.reader.readtext(band_img)
-                    for bbox, text, confidence in ocr_results:
-                        text_clean = text.strip().lower()
-                        
-                        # Match against handle pattern or keywords
-                        if self.handle_pattern.search(text_clean):
-                            reason = f"OCR flagged social media handle '{text}' in {band_name} margin of frame {frame_idx}"
+                    for keyword in self.keywords:
+                        if keyword in text_clean:
+                            reason = f"OCR flagged platform keyword '{keyword}' in text '{text}' in {location} of frame {frame_idx}"
                             self.__logger.warning(reason)
                             return {"detected": True, "reason": reason}
-
-                        for keyword in self.keywords:
-                            if keyword in text_clean:
-                                reason = f"OCR flagged platform keyword '{keyword}' in text '{text}' in {band_name} margin of frame {frame_idx}"
-                                self.__logger.warning(reason)
-                                return {"detected": True, "reason": reason}
-                except Exception as e:
-                    self.__logger.error("Error running OCR on frame %d %s band: %s", frame_idx, band_name, e)
+            except Exception as e:
+                self.__logger.error("Error running OCR on frame %d: %s", frame_idx, e)
 
         # 2. Heuristic Static Overlay Detection
         # Check standard corner bounding boxes across all sample frames in grayscale

@@ -39,7 +39,7 @@ def validate():
         
         # Supported video extensions
         video_files = []
-        for ext in ("*.mp4", "*.avi", "*.mov", "*.mkv"):
+        for ext in ("*.mp4", "*.avi", "*.mov", "*.mkv","*.webm"):
             video_files.extend(glob.glob(os.path.join(folder_path, ext)))
             
         if not video_files:
